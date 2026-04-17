@@ -732,7 +732,13 @@ export class DebugController {
 
       let effectiveOpportunityIds: string[] | null = pointerIds.length > 0 ? pointerIds : null;
 
-      // Fallback: if no pointer, query by time-window for legacy messages
+      // Fallback: if no pointer, query by time-window for legacy messages.
+      // NOTE: This path is not session-scoped — it matches all chat-sourced
+      // opportunities for the user within ±10 min of the message timestamp.
+      // If the same user had concurrent sessions in that window (overlapping
+      // tabs, background polls) their opportunities may also appear here.
+      // Acceptable for a debug-only fallback on pre-pointer messages; don't
+      // treat results as session-scoped ground truth.
       if (!effectiveOpportunityIds) {
         const msgTs = msgCreatedAtByTurnIndex.get(turnIndex);
         if (!msgTs) continue;
